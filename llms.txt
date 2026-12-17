@@ -43,6 +43,18 @@ infinite-canvas plugin add <包名>@<版本> --data-dir <目录>
 infinite-canvas plugin list / disable / remove --data-dir <目录>
 ```
 
+## 问题与协作（issue 流程）
+
+遇到问题（bug、文档矛盾、上游接口异常、部署踩坑）按此流程，**不要**私自绕过或无声修复：
+
+1. **先搜 issue**：在 https://github.com/ccssu/infinite-canvas/issues 搜关键词（含 closed），已有 issue 则在其下补充你的证据，不重复开
+2. **没有就按规范新建**：六段式——环境 / 现象（复现步骤+期望）/ 定位过程 / 解决方式（含验证）/ 关联 issue；标题带 `[模块] Pn` 编号
+3. **本地解决**：按 AGENTS.md 规范修复（桌面版走「本地打包→人工测试→确认→CI」发版顺序，不得先斩后奏 dispatch 发版）
+4. **方案评论回原 issue**：修复后把解法（含关键命令/代码位置/验证结果）评论到对应 issue——这是其他开源同学接手同类问题的入口
+5. **一切 PR 只提本仓库** ccssu/infinite-canvas（禁止向上游 basketikun 提，详见 AGENTS.md 铁律）
+
+issue 模板见 `.github/ISSUE_TEMPLATE/`（问题、提案两种），新建时自动套用。
+
 ## 安全边界
 
 CLI 本地版无登录保护，仅限个人本机使用，不要部署到服务器或开放给他人——能访问的人可以查看作品、使用你的模型密钥。多人场景请用纯 Web 版或二次开发。
