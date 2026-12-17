@@ -1,0 +1,43 @@
+name: 🚀 提案与接入
+description: 新功能、社区应用/模型接入方案、文档提案——问题和方案一起记录，方便开源同学加入
+title: "[模块] 提案名"
+labels: ["Request-feature"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        需求价值与实现质量分开写；无法从项目上下文判断是否需要时，先说明用户场景。外部资源（社区应用、第三方 API）接入请附官方文档链接与实测证据，不接受纯转载。
+  - type: textarea
+    id: environment
+    attributes:
+      label: 🖥️ 当前环境信息
+      description: 与提案相关的运行环境、资源版本。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 🚀 提案内容
+      description: 是什么、解决什么问题、用户场景。外部接入附官方文档 URL。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 🧪 实测证据
+      description: 已做的探测/验证（请求响应、产物截图、耗时计费）。接入类提案必须有。
+  - type: textarea
+    id: plan
+    attributes:
+      label: 🛠️ 实现方案
+      description: 分步骤的落地方案（文件路径、协议形态、边界值）；不确定的部分标注待定。
+  - type: textarea
+    id: verify
+    attributes:
+      label: ✅ 验收口径
+      description: 怎么算完成（真实链路验证，不拿构建通过当验收）。
+  - type: textarea
+    id: related
+    attributes:
+      label: 🔗 关联
+      description: 相关 issue / PR。

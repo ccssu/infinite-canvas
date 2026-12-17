@@ -1,0 +1,47 @@
+name: 🐛 问题报告
+description: bug、文档矛盾、上游接口异常、部署踩坑——按六段式记录，方便其他人接手
+title: "[模块] 简要现象"
+labels: ["Request-bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        提交前请先[搜索现有 issue](https://github.com/ccssu/infinite-canvas/issues?q=is%3Aissue)（含已关闭），避免重复；已有同类 issue 请直接在原 issue 下补充证据。六段式记录：环境 → 现象 → 定位 → 解决方式 → 验证 → 关联。
+  - type: textarea
+    id: environment
+    attributes:
+      label: 🖥️ 当前环境信息
+      description: 系统与架构、应用形态（CLI/桌面版/纯 Web）与版本、相关模型或插件、终端输出或配置片段（放开源代码即可）。密钥务必打码。
+      placeholder: |
+        macOS arm64 · InfiniteCanvas.app 0.7.6（main @ 提交号）
+        模型/渠道: …
+        触发界面: …
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 🐛 现象与复现
+      description: 发生了什么、最小复现步骤、实际结果 vs 期望结果。有报错贴完整信息（代码块包裹）。
+    validations:
+      required: true
+  - type: textarea
+    id: diagnosis
+    attributes:
+      label: 🔍 定位过程（可选）
+      description: 已做的排查与证据（日志、抓包、对照实验）。没有可留空。
+  - type: textarea
+    id: solution
+    attributes:
+      label: 💡 解决方式（已有请填）
+      description: 临时止血或根治方案；含关键命令/代码位置，方便他人复用。
+  - type: textarea
+    id: verify
+    attributes:
+      label: ✅ 验证口径
+      description: 怎么算修好：真实链路（安装→启动→配置→生成→退出）验证步骤。
+  - type: textarea
+    id: related
+    attributes:
+      label: 🔗 关联
+      description: 相关 issue / PR 编号。
