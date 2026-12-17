@@ -48,7 +48,7 @@ if (background) {
     fields.background = background;
 }
 if (!model.includes("gpt-image")) {
-    fields.response_format = "b64_json";
+    fields.response_format = "url";
 }
 let data;
 if (images.length) {
