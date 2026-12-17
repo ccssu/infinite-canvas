@@ -378,7 +378,7 @@ export function useNodeGeneration(session: CanvasSession, { setDialogNodeId, cap
                 try {
                     await commitCanvas([{ type: "update_node", id: nodeId, metadata: { mediaKind: "image", prompt: scene, status: NODE_STATUS_LOADING, errorDetails: undefined } }]);
                     const refs = context.referenceImages;
-                    const options = task.options(nodeId, nodeId, controller.signal);
+                    const options = { ...task.options(nodeId, nodeId, controller.signal), source: { nodeId } };
                     const image = refs.length
                         ? await requestEdit({ ...imageConfig, count: "1" }, context.prompt, refs, options).then((items) => items[0])
                         : await requestGeneration({ ...imageConfig, count: "1" }, context.prompt, options).then((items) => items[0]);
@@ -451,7 +451,7 @@ export function useNodeGeneration(session: CanvasSession, { setDialogNodeId, cap
                     const completed = await Promise.allSettled(
                         imageIds.map(async (imageId) => {
                             const slot = new AbortController();
-                            const options = task.options(rootId, nodeId, controller.signal, imageId, slot);
+                            const options = { ...task.options(rootId, nodeId, controller.signal, imageId, slot), source: { nodeId: rootId } };
                             const signal = options.signal!;
                             const check = () => {
                                 if (!session.getSnapshot().nodes.find((item) => item.id === rootId)?.metadata?.images?.some((image) => image.id === imageId)) slot.abort(new PluginError("PLUGIN_INACTIVE"));
@@ -735,7 +735,7 @@ export function useNodeGeneration(session: CanvasSession, { setDialogNodeId, cap
                     return;
                 }
 
-                const options = task.options(node.id, node.id, controller.signal, imageId);
+                const options = { ...task.options(node.id, node.id, controller.signal, imageId), source: { nodeId: node.id } };
                 const image = useReferenceImages
                     ? await requestEdit(generationConfig, prompt, retryImages, options).then((items) => items[0])
                     : await requestGeneration(generationConfig, prompt, options).then((items) => items[0]);

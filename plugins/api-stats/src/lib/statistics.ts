@@ -58,6 +58,16 @@ export function duration(ms: number | null | undefined) {
     return ms < 1000 ? `${Math.round(ms)} ms` : `${number.format(ms / 1000)} 秒`;
 }
 
+export function waiting(startedAt: number, now: number) {
+    return `${number.format(Math.max(0, (now - startedAt) / 1000))} 秒`;
+}
+
+/** 画布发起的调用会带 options.source.nodeId；用于记录与详情里标注来源节点。 */
+export function canvasSource(record: Pick<CallRecord, "request">): { nodeId: string } | undefined {
+    const source = (record.request as { options?: { source?: unknown } } | undefined)?.options?.source;
+    return source && typeof source === "object" && typeof (source as { nodeId?: unknown }).nodeId === "string" ? (source as { nodeId: string }) : undefined;
+}
+
 export function summarize(records: CallRecord[]) {
     const result = { total: records.length, success: 0, failed: 0, running: 0, cancelled: 0, interrupted: 0, durationMs: 0, inputTokens: 0, outputTokens: 0, inputUsageCount: 0, outputUsageCount: 0, usageCount: 0 };
     const durations: number[] = [];

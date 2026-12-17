@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Calendar } from "@infinite-canvas/plugin-sdk/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@infinite-canvas/plugin-sdk/ui/popover";
@@ -10,7 +10,7 @@ import { FilterSelect } from "./filter-select";
 import { CallDetailDialog } from "./call-detail-dialog";
 import type { PluginContext } from "@infinite-canvas/plugin-sdk";
 import dayjs from "dayjs";
-import { dateRange, duration, groupByDay, groupByModel, kinds, number, statuses, summarize, type CallRecord } from "../lib/statistics";
+import { canvasSource, dateRange, duration, groupByDay, groupByModel, kinds, number, statuses, summarize, waiting, type CallRecord } from "../lib/statistics";
 import { statistics } from "../setup";
 
 function exportRecords(records: CallRecord[]) {
@@ -37,6 +37,14 @@ export function Overview({ ctx, embedded }: { ctx: PluginContext; embedded?: boo
     const [tab, setTab] = useState("records");
     const [openFilter, setOpenFilter] = useState<string | null>(null);
     const [detailRecord, setDetailRecord] = useState<CallRecord | null>(null);
+    const hasRunning = records.some((record) => record.status === "running");
+    const [now, setNow] = useState(() => Date.now());
+    useEffect(() => {
+        if (!hasRunning) return;
+        setNow(Date.now());
+        const timer = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(timer);
+    }, [hasRunning]);
     function changeOpenFilter(filter: string, open: boolean) {
         setOpenFilter((current) => open ? filter : current === filter ? null : current);
     }
@@ -80,8 +88,8 @@ export function Overview({ ctx, embedded }: { ctx: PluginContext; embedded?: boo
         {!count ? <div className="api-stats-empty">{records.length ? "没有符合条件的调用记录" : "暂无调用记录，使用模型后会显示在这里。"}</div>
             : tab === "records" ? <Table><TableHeader><TableRow><TableHead>模型 / 渠道</TableHead><TableHead>类型</TableHead><TableHead>状态</TableHead><TableHead>开始时间</TableHead><TableHead>耗时</TableHead><TableHead>Token 输入 / 输出</TableHead><TableHead>详情</TableHead></TableRow></TableHeader><TableBody>
                 {filtered.slice(offset, offset + 20).map((record) => <TableRow key={record.id}>
-                    <TableCell><p className="api-stats-model-name">{record.model}</p><p className="api-stats-meta">{[record.channelName, record.groupName].filter(Boolean).join(" · ")}</p>{record.status === "failed" && record.errorMessage ? <p className="api-stats-meta api-stats-error-text" title={record.errorMessage}>{record.errorMessage}{record.errorCode ? `（${record.errorCode}）` : ""}</p> : null}</TableCell>
-                    <TableCell>{kinds[record.kind]}</TableCell><TableCell><span className="api-stats-status">{statuses[record.status]}</span></TableCell><TableCell>{dayjs(record.startedAt).format("YYYY-MM-DD HH:mm:ss")}</TableCell><TableCell>{duration(record.durationMs)}</TableCell><TableCell>{record.usage?.inputTokens === undefined ? "—" : number.format(record.usage.inputTokens)} / {record.usage?.outputTokens === undefined ? "—" : number.format(record.usage.outputTokens)}</TableCell>
+                    <TableCell><p className="api-stats-model-name">{record.model}</p><p className="api-stats-meta">{[record.channelName, record.groupName, ...[canvasSource(record) ? "画布" : ""].filter(Boolean)].filter(Boolean).join(" · ")}</p>{record.status === "failed" && record.errorMessage ? <p className="api-stats-meta api-stats-error-text" title={record.errorMessage}>{record.errorMessage}{record.errorCode ? `（${record.errorCode}）` : ""}</p> : null}</TableCell>
+                    <TableCell>{kinds[record.kind]}</TableCell><TableCell><span className="api-stats-status">{statuses[record.status]}</span></TableCell><TableCell>{dayjs(record.startedAt).format("YYYY-MM-DD HH:mm:ss")}</TableCell><TableCell>{record.status === "running" ? `已等待 ${waiting(record.startedAt, now)}` : duration(record.durationMs)}</TableCell><TableCell>{record.usage?.inputTokens === undefined ? "—" : number.format(record.usage.inputTokens)} / {record.usage?.outputTokens === undefined ? "—" : number.format(record.usage.outputTokens)}</TableCell>
                     <TableCell><Button type="button" variant="ghost" size="xs" onClick={() => setDetailRecord(record)}>查看</Button></TableCell>
                 </TableRow>)}
             </TableBody></Table> : tab === "days" ? <Table><TableHeader><TableRow><TableHead>日期</TableHead><TableHead>调用</TableHead><TableHead>失败</TableHead><TableHead>成功率</TableHead><TableHead>已知 Token</TableHead></TableRow></TableHeader><TableBody>
