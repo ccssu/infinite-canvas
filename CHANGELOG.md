@@ -4,7 +4,6 @@
 
 + [新增] 仓库根新增 llms.txt（Agent 入口卡）：CLI 启动、源码启动、MCP 自接入与问题协作五步法，配一句话提示词分发。
 + [新增] 新增 issue 模板（六段式问题报告、提案与接入），并关闭空白 issue 入口。
-+ [新增] scripts/ 收录 BizyAir→OpenAI 转换网关（Python 零依赖，自部署 t2i/i2i，Bearer 透传），附画布接入指南。
 + [调整] AGENTS.md 增补 PR 提交铁律：一切 PR 仅提本仓库，禁止向上游误投。
 
 ## v0.7.6 - 2026-12-16
