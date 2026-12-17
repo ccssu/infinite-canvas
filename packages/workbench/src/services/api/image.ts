@@ -80,6 +80,7 @@ export async function requestGeneration(config: AiConfig, prompt: string, option
             quality: config.quality,
             count: Math.max(1, Math.min(15, Math.floor(Math.abs(Number(config.count)) || 1))),
             background: config.background,
+            ...(options?.source && { source: options.source }),
         },
     }, options);
     return result.map((dataUrl) => ({ id: nanoid(), dataUrl }));
