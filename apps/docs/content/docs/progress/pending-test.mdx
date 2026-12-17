@@ -21,4 +21,5 @@ description: 已实现、仍需人工确认的关键场景
 | 桌面版端口共存 | 终端常驻 CLI 版（17371）时启动桌面版：自动复用已有服务并打开同一工作台；CLI 版退出后桌面版重启可独立启动。 |
 | llm.txt Agent 入口卡 | 合入 main 后 `curl https://raw.githubusercontent.com/ccssu/infinite-canvas/main/llms.txt` 返回 200；把「Hey，请读该文件并按它用 CLI 启动无限画布」丢给任意外部 Agent：完成 npx/源码启动、MCP 自接入，`canvas_get_state` 返回 projectId。 |
 | PR 提交目标铁律 | AGENTS.md「PR 审查与处理」首位规则生效后，新会话让任意 Agent 创建 PR：gh 必须带 `-R ccssu/infinite-canvas`，产物 URL 属于本仓；对照事故 basketikun/infinite-canvas#336 不再复发。 |
+| 生图响应 url 模式 | 任一非 gpt-image 模型画布生成：产物正常落节点；调用详情·实际请求响应为 "url": "https://…"（无 b64_json 字段）。gpt-image 渠道回归：仍 b64 无报错。 |
 | CLI dist 启动（本地 main） | `node apps/cli/dist/index.js serve --open` 起服务（17371 探活 200，MCP 配置输出）。（已预验一次成功；注意 npx 发行通道仍是 1.0.0，与 main 差 32 commits。） |
