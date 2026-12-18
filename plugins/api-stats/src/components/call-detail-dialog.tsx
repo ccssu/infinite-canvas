@@ -3,7 +3,7 @@ import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@infinite-canvas/plugin-sdk/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@infinite-canvas/plugin-sdk/ui/tabs";
 import dayjs from "dayjs";
-import { duration, kinds, number, statuses, type CallRecord } from "../lib/statistics";
+import { canvasSource, duration, kinds, number, statuses, type CallRecord } from "../lib/statistics";
 
 type DetailTab = "request" | "upstream" | "response";
 
@@ -41,6 +41,7 @@ function CallDetail({ record }: { record: CallRecord }) {
             <DetailTerm label="渠道 / 分组">{record.channelName || record.channelId || "—"}{record.groupName ? ` · ${record.groupName}` : ""}</DetailTerm>
             <DetailTerm label="开始时间">{dayjs(record.startedAt).format("YYYY-MM-DD HH:mm:ss")}</DetailTerm>
             <DetailTerm label="耗时">{duration(record.durationMs)}</DetailTerm>
+            {canvasSource(record) ? <DetailTerm label="来源">画布节点 {canvasSource(record)!.nodeId}</DetailTerm> : null}
             <DetailTerm label="Token">{record.usage?.inputTokens === undefined && record.usage?.outputTokens === undefined ? "—" : `输入 ${record.usage?.inputTokens === undefined ? "—" : number.format(record.usage.inputTokens)} / 输出 ${record.usage?.outputTokens === undefined ? "—" : number.format(record.usage.outputTokens)}`}</DetailTerm>
             {record.errorCode || record.errorMessage ? <DetailTerm label="错误"><span className="api-stats-error-text" title={record.errorMessage}>{record.errorMessage || "—"}{record.errorCode ? `（${record.errorCode}）` : ""}</span></DetailTerm> : null}
         </dl>
