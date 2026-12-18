@@ -52,13 +52,24 @@ if (!model.includes("gpt-image")) {
 }
 let data;
 if (images.length) {
+    const isUrl = (value) => typeof value === "string" && /^https?:/i.test(value);
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) {
         form.set(key, String(value));
     }
     const field = images.length > 1 ? "image[]" : "image";
     for (const image of images) {
-        form.append(field, await utils.toBlob(image), "ref.png");
+        if (isUrl(image)) {
+            form.append(field, image);
+            continue;
+        }
+        let url;
+        try { url = await utils.toPublicUrl(image); } catch { url = null; }
+        if (isUrl(url)) {
+            form.append(field, url);
+        } else {
+            form.append(field, await utils.toBlob(image), "ref.png");
+        }
     }
     data = await utils.request({
         method: "post",
