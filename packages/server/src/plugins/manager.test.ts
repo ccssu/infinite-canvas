@@ -24,7 +24,7 @@ test("目录约定生成插件身份：入口、图标与说明按固定文件�
     for (const name of ["data", "files", "builtin", "Bad_Name"]) assert.throws(() => createPluginPackage({ name }, () => true), { code: "PLUGIN_INVALID" });
 });
 
-test("手写插件目录靠扫描发现，默认停用，启停、读取与卸载都以目录为准", async (t) => {
+test("手写插件目录靠扫描发现，默认启用，启停、读取与卸载都以目录为准", async (t) => {
     const directory = await mkdtemp(path.join(tmpdir(), "canvas-plugin-folder-"));
     const storage = await FsStorage.open(directory);
     const manager = new PluginManager(storage, true);
@@ -34,10 +34,10 @@ test("手写插件目录靠扫描发现，默认停用，启停、读取与卸�
     await mkdir(path.join(directory, "plugins", "empty"), { recursive: true });
     const [record, ...others] = await manager.list();
     assert.equal(others.length, 0);
-    assert.deepEqual({ id: record.package.infiniteCanvas.id, version: record.package.version, enabled: record.enabled, skipped: record.startupSkipped }, { id: "hand", version: "local", enabled: false, skipped: true });
+    assert.deepEqual({ id: record.package.infiniteCanvas.id, version: record.package.version, enabled: record.enabled, skipped: record.startupSkipped }, { id: "hand", version: "local", enabled: true, skipped: true });
     assert.equal(await manager.source("hand", "local"), "export default {};");
-    await manager.enable("hand", true);
-    assert.deepEqual([(await manager.list())[0].enabled, (await manager.list())[0].startupSkipped], [true, undefined]);
+    await manager.enable("hand", false);
+    assert.deepEqual([(await manager.list())[0].enabled, (await manager.list())[0].startupSkipped], [false, undefined]);
     await assert.rejects(manager.enable("missing", true), { code: "PLUGIN_NOT_FOUND" });
     await writeFile(path.join(directory, "plugins", "hand", "client.js"), "export default { name: '变更' };");
     assert.notEqual((await manager.list())[0].clientFiles!.generation, record.clientFiles!.generation);

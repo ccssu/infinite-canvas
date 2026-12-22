@@ -80,7 +80,7 @@ export class PluginManager implements PluginAdapter {
         }
         const install = state.installs[id];
         return {
-            package: pkg, registry: install?.registry ?? "", enabled: state.enabled[id] === true,
+            package: pkg, registry: install?.registry ?? "", enabled: state.enabled[id] !== false,
             installedAt: install?.installedAt ?? (await stat(path.join(directory, entry))).mtime.toISOString(), ...(install?.uploaded && { uploaded: true }),
             clientFiles: readPluginClientFiles(pkg, digest.digest("hex").slice(0, 32), index),
         };
