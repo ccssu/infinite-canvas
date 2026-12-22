@@ -15,6 +15,7 @@ import { canvasThemes } from "@workbench/lib/canvas-theme";
 import { useThemeStore } from "@workbench/stores/use-theme-store";
 import { useCanvasStore } from "@workbench/stores/canvas/use-canvas-store";
 import { loadImagePreview, previewUrlFor, subscribeImagePreviews, getImagePreviewRevision } from "@workbench/services/image-storage";
+import { useGeneratingElapsed } from "@workbench/hooks/use-generating-elapsed";
 import { CanvasNodeBatchFrame } from "../canvas-node-batch-frame";
 import { buildImageSlotCopy, buildImageSlotRemoval, buildImageSlotSelection } from "./image-transactions";
 
@@ -28,6 +29,7 @@ export function ImageContent({ ctx }: CanvasNodeContentProps) {
     const hasImage = resource?.kind === "image";
     const info = showImageInfo && hasImage ? <ImageInfoBar node={node} /> : null;
     const [failedPreview, setFailedPreview] = useState<string>();
+    const generatingElapsed = useGeneratingElapsed(node.metadata?.status === "loading");
     useEffect(() => { if (hasImage) void loadImagePreview(resource.storageKey); }, [hasImage, resource?.storageKey]);
     const run = async (action: () => Promise<unknown>) => {
         try { await action(); } catch (error) {
@@ -67,7 +69,7 @@ export function ImageContent({ ctx }: CanvasNodeContentProps) {
     if (!isBatchRoot && node.metadata?.status === "loading") content = (
         <div className="flex h-full w-full flex-col items-center justify-center gap-3" style={{ color: theme.node.activeStroke }}>
             <div className="size-10 animate-spin rounded-full border-2" style={{ borderColor: theme.node.stroke, borderTopColor: theme.node.activeStroke }} />
-            <span className="text-[10px] tracking-[0.2em]">生成中</span>
+            <span className="text-[10px] tracking-[0.2em]">生成中{generatingElapsed ? ` · ${generatingElapsed}` : ""}</span>
         </div>
     );
     else if (!isBatchRoot && node.metadata?.status === "error") content = (
@@ -217,12 +219,13 @@ function BatchImageFailureActions({ placement, onRetry, onDelete }: { placement:
 
 function ImageSlotStatus({ image }: { image?: ImageSlot }) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
+    const generatingElapsed = useGeneratingElapsed(image?.status === "loading");
 
     const failed = image?.status === "error";
     return (
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center" style={{ background: theme.node.fill, color: failed ? theme.node.text : theme.node.activeStroke }}>
             {failed ? <span className="text-xs leading-5">{image.errorDetails || "生成失败"}</span> : <div className="size-10 animate-spin rounded-full border-2" style={{ borderColor: theme.node.stroke, borderTopColor: theme.node.activeStroke }} />}
-            {!failed ? <span className="text-[10px] tracking-[0.2em]">生成中</span> : null}
+            {!failed ? <span className="text-[10px] tracking-[0.2em]">生成中{generatingElapsed ? ` · ${generatingElapsed}` : ""}</span> : null}
         </div>
     );
 }
