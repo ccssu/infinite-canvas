@@ -12,7 +12,7 @@ npx -y @basketikun/infinite-canvas@latest serve --open
 - 常用项：`--data-dir <目录>` 换工作区、`--port <端口>` 换端口、`--skip-plugins` 跳过插件启动
 - `Ctrl+C` 退出；同一数据目录已有服务时，再次 `serve` 会复用该服务并打开其页面
 
-## 从本 fork 源码启动（含内置 BizyAir 渠道种子）
+## 从本 fork 源码启动
 
 ```bash
 git clone https://github.com/ccssu/infinite-canvas.git
@@ -21,7 +21,7 @@ pnpm install --frozen-lockfile
 pnpm dev --open
 ```
 
-热更新直跑源码，无需先构建。渠道需在页面「设置」里配 API Key（BizyAir: https://www.bizyair.ai/user/api-key）。
+热更新直跑源码，无需先构建。渠道需在页面「设置」里配置 OpenAI 兼容 `Base URL` 与 API Key（如 BizyAir：`https://api.bizyair.vip/v1`，Key 获取 https://www.bizyair.ai/user/api-key）。
 
 ## Agent 接入（MCP）
 
