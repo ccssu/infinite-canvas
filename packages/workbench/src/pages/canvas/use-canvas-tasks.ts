@@ -165,7 +165,9 @@ export function useCanvasTasks(session: CanvasSession, cancel: (signal: AbortSig
         for (const item of live.current.values()) {
             if (item.binding.nodeId !== nodeId || (item.signal !== signal && item.owner !== signal)) continue;
             forget(item);
-            if (!item.signal.aborted && !session.signal.aborted && item.terminal) removeBinding(item.binding);
+            // 任务已达终态（结果已落盘或已失败）时，无论本地控制器为何被中止都要移除绑定，
+            // 否则节点会带着 stale binding 一直停在「生成中」，即使服务端已有结果也无法恢复。
+            if (item.terminal) removeBinding(item.binding);
         }
     }
 
