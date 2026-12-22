@@ -10,6 +10,9 @@ import { executeModel, type RemoteVideo } from "./execute.js";
 type TaskRecord = { snapshot: ModelTask; fingerprint: string; remote?: RemoteVideo };
 type Worker = { controller: AbortController; started: Promise<void>; done: Promise<void> };
 
+/** 生成任务整体超时：模型请求挂起且长时间无进展时，兜底落确定终态，避免任务永远停在 running 而前端无限「生成中」。 */
+const TASK_RUN_TIMEOUT_MS = 10 * 60 * 1000;
+
 /** 页面展示用的错误码与模型服务说明。 */
 export function modelErrorInfo(error: unknown): { code: ModelErrorCode; message?: string } {
     const mapped = toModelError(error);
@@ -132,11 +135,27 @@ export class ModelTasks {
                 }
             }
         };
+        let watchdog: ReturnType<typeof setTimeout> | undefined;
         const done = run().catch((error) => {
             this.writeFailures.add(taskId);
             for (const wake of this.observers.get(taskId) ?? []) wake();
             logger.error("Task could not be saved", { taskId, error });
-        }).finally(() => this.workers.delete(taskId));
+        }).finally(() => {
+            clearTimeout(watchdog);
+            this.workers.delete(taskId);
+        });
+        // 整体超时兜底：模型请求挂起（渠道/网关长时间不返回）时任务会一直停在 running，
+        // 前端 wait 无限轮询、节点永久「生成中」。到点仍无终态就落确定 failed 并中止请求，保证必有终态可收敛。
+        watchdog = setTimeout(() => {
+            if (record.snapshot.status !== "running") return;
+            controller.abort();
+            void save({ status: "failed", code: "MODEL_TASK_TIMEOUT", message: "生成超时，请重试。" }).catch(async (error) => {
+                // save 也失败时至少让 read 侧抛错终止等待，避免任务永久 running。
+                this.writeFailures.add(taskId);
+                for (const wake of this.observers.get(taskId) ?? []) wake();
+                logger.error("Task timed out and could not be saved", { taskId, error });
+            });
+        }, TASK_RUN_TIMEOUT_MS);
         this.workers.set(taskId, { controller, started, done });
         return started;
     }
